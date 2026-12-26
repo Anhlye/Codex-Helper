@@ -45,9 +45,15 @@ Green means more than 30% remains, yellow means 11–30% and red means 10% or le
 
 ## Start with Windows
 
-Right-click the widget or tray icon and select **Start with Windows**. This is off by default. When checked, the compact widget opens at your next Windows sign-in, for your account only. Select the item again to turn it off.
+Right-click the widget or tray icon and open **Start with Windows**. A checkmark shows the selected mode.
 
-Uncheck it before moving or removing the executable. After moving it, enable it again from the new folder. If Windows blocks the launch, check Startup Apps in Windows Settings.
+- **Off** (default) — Codex Helper stays closed at sign-in.
+- **Show widget** — the compact widget and the tray icon appear together.
+- **Tray only** — limits update in the background. Click the tray icon to show the widget.
+
+Your choice takes effect at your next Windows sign-in and leaves the current view unchanged. If startup was enabled in 1.1, **Show widget** stays selected.
+
+Choose **Off** before moving or removing the executable. After moving it, select your preferred mode from the new folder. If Windows blocks the launch, check Startup Apps in Windows Settings.
 
 ## Optional integrations
 

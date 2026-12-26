@@ -6,6 +6,12 @@ internal static class WindowsStartup {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string ValueName = "CodexHelper";
 
+    const string TrayArgument = "--tray";
+
+    internal static bool IsTrayOnly(string[] args) {
+        return Array.Exists(args, a => String.Equals(a, TrayArgument, StringComparison.OrdinalIgnoreCase));
+    }
+
     static object ReadEntry() {
         using (var key = Registry.CurrentUser.OpenSubKey(RunKey)) {
             return key == null ? null :
@@ -32,38 +38,45 @@ internal static class WindowsStartup {
     // Tests exercise the menu with an in-memory entry, never the user's Run key.
     internal static ToolStripMenuItem AddStartupItem(ContextMenuStrip menu, string executable,
             Func<object> read, Action<string> write, Action<string> warn) {
-        string command = "\"" + executable + "\"";
+        string widgetCommand = "\"" + executable + "\"";
+        string trayCommand = widgetCommand + " " + TrayArgument;
         var item = new ToolStripMenuItem(Strings.Pick("Start with Windows", "Запускать вместе с Windows"));
+        var off = new ToolStripMenuItem(Strings.Pick("Off", "Выключен"));
+        var widget = new ToolStripMenuItem(Strings.Pick("Show widget", "Показать виджет"));
+        var tray = new ToolStripMenuItem(Strings.Pick("Tray only", "Только в трее"));
+        item.DropDownItems.AddRange(new ToolStripItem[] { off, widget, tray });
         menu.Items.Add(item);
 
         Action refresh = delegate {
             try {
                 object entry = read();
-                item.Checked = String.Equals(entry as string, command, StringComparison.OrdinalIgnoreCase);
-                // Leave another installation or an unrelated command untouched.
-                item.Enabled = entry == null || item.Checked;
+                // The 1.1 startup command already launches the visible widget.
+                off.Checked = entry == null;
+                widget.Checked = String.Equals(entry as string, widgetCommand, StringComparison.OrdinalIgnoreCase);
+                tray.Checked = String.Equals(entry as string, trayCommand, StringComparison.OrdinalIgnoreCase);
+                item.Enabled = off.Checked || widget.Checked || tray.Checked;
                 item.ToolTipText = item.Enabled ? "" : Strings.Pick(
                     "A different startup entry already uses this name.",
                     "Это имя уже занято другой записью автозагрузки.");
             } catch (Exception) {
-                item.Checked = false;
+                off.Checked = widget.Checked = tray.Checked = false;
                 item.Enabled = false;
                 item.ToolTipText = Strings.Pick("Cannot read startup settings.",
                     "Не удалось прочитать настройки автозагрузки.");
             }
         };
         menu.Opening += delegate { refresh(); };
-        item.Click += delegate {
-            bool enable = !item.Checked;
+        item.DropDownOpening += delegate { refresh(); };
+        Action<ToolStripMenuItem,string> select = delegate(ToolStripMenuItem choice, string command) {
             refresh();
-            if (!item.Enabled || item.Checked == enable) return;
-            if (enable && command.Length > 260) {
+            if (!item.Enabled || choice.Checked) return;
+            if (command != null && command.Length > 260) {
                 warn(Strings.Pick("Move the app to a shorter path before enabling startup.",
                     "Для автозапуска переместите приложение в папку с более коротким путём."));
                 return;
             }
             try {
-                write(enable ? command : null);
+                write(command);
             } catch (Exception) {
                 refresh();
                 warn(Strings.Pick("Cannot change startup settings.",
@@ -71,10 +84,13 @@ internal static class WindowsStartup {
                 return;
             }
             refresh();
-            if (!item.Enabled || item.Checked != enable)
+            if (!item.Enabled || !choice.Checked)
                 warn(Strings.Pick("Could not verify startup settings.",
                     "Не удалось подтвердить изменение автозагрузки."));
         };
+        off.Click += delegate { select(off, null); };
+        widget.Click += delegate { select(widget, widgetCommand); };
+        tray.Click += delegate { select(tray, trayCommand); };
         refresh();
         return item;
     }

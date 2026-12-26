@@ -13,7 +13,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 [assembly: AssemblyTitle("Codex Helper")]
 [assembly: AssemblyCompany("Anhlye")]
 [assembly: AssemblyProduct("Codex Helper")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 [assembly: AssemblyCopyright("Copyright 2026 Anhlye · GPL-3.0-only")]
 
 internal sealed class CodexHelper : ApplicationContext {
@@ -43,7 +43,12 @@ internal sealed class CodexHelper : ApplicationContext {
         using (var close = new EventWaitHandle(false,EventResetMode.AutoReset,Key+"quit"))
         using (var update = new EventWaitHandle(false,EventResetMode.AutoReset,Key+"update")) {
             if(args.Length == 1 && args[0] == "--stop") { if (!first) close.Set(); return; }
-            if (!first) { update.Set(); return; }
+            bool trayOnly = WindowsStartup.IsTrayOnly(args);
+            if (!first) {
+                // A second tray launch must not reveal a hidden widget.
+                if (!trayOnly) update.Set();
+                return;
+            }
             Application.EnableVisualStyles();
             try { Directory.CreateDirectory(Paths.Folder); }
             catch(Exception) {
@@ -51,7 +56,7 @@ internal sealed class CodexHelper : ApplicationContext {
                 return;
             }
             using (var app = new CodexHelper(close,update)) {
-                if(!Array.Exists(args, a=>a=="--tray")) app.strip.Show();
+                if(!trayOnly) app.strip.Show();
                 try { Application.Run(app); } finally { app.Shutdown(); }
             }
             GC.KeepAlive(mutex);
@@ -171,7 +176,7 @@ internal sealed class CodexHelper : ApplicationContext {
         p.ErrorDataReceived += delegate {};
         server=p;
         p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
-        Ask("initialize",new {clientInfo=new {name="codex_helper",title="Codex Helper",version="1.1.0"},capabilities=(object)null});
+        Ask("initialize",new {clientInfo=new {name="codex_helper",title="Codex Helper",version="1.2.0"},capabilities=(object)null});
     }
     void ReadLimits() {
         pending=false;

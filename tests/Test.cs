@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Windows.Forms;
 using Map=System.Collections.Generic.Dictionary<string,object>;
 class Test {
     static void Check(bool ok) {if(!ok) throw new Exception("Check failed");}
@@ -25,34 +26,73 @@ class Test {
                 writes++;
                 entry = value;
             }, delegate { warnings++; });
+            Check(item.DropDownItems.Count == 3);
+            var off = (ToolStripMenuItem)item.DropDownItems[0];
+            var widget = (ToolStripMenuItem)item.DropDownItems[1];
+            var tray = (ToolStripMenuItem)item.DropDownItems[2];
+            Action<ToolStripMenuItem> selected = delegate(ToolStripMenuItem expected) {
+                Check(item.Enabled);
+                foreach (ToolStripMenuItem mode in item.DropDownItems)
+                    Check(mode.Checked == (mode == expected));
+            };
+            var quoted = "\"" + exe + "\"";
             menu.Reopen();
-            Check(item.Enabled && !item.Checked && writes == 0);
-            item.PerformClick();
-            Check(item.Checked && writes == 1 && (string)entry == "\"" + exe + "\"");
+            selected(off);
+            off.PerformClick();
+            Check(writes == 0 && entry == null);
+
+            tray.PerformClick();
+            selected(tray);
+            Check(writes == 1 && (string)entry == quoted + " --tray");
+            Check(WindowsStartup.IsTrayOnly(new[] { ((string)entry).Substring(quoted.Length + 1) }));
+            Check(!WindowsStartup.IsTrayOnly(new string[0]));
             menu.Reopen();
-            Check(item.Checked && writes == 1);
+            selected(tray);
+            tray.PerformClick();
+            Check(writes == 1);
+            widget.PerformClick();
+            selected(widget);
+            Check(writes == 2 && (string)entry == quoted);
             denyWrite = true;
-            item.PerformClick();
-            Check(item.Checked && warnings == 1 && writes == 1);
+            tray.PerformClick();
+            selected(widget);
+            Check(warnings == 1 && writes == 2);
             denyWrite = false;
-            item.PerformClick();
-            Check(!item.Checked && writes == 2 && entry == null);
-            // Another program changed the value while the menu was open.
-            entry = "unrelated.exe";
-            item.PerformClick();
-            Check(!item.Enabled && writes == 2 && (string)entry == "unrelated.exe");
-            entry = "\"" + exe.ToLowerInvariant() + "\"";
+            tray.PerformClick();
+            selected(tray);
+            off.PerformClick();
+            selected(off);
+            Check(writes == 4 && entry == null);
+            widget.PerformClick();
+            selected(widget);
+            off.PerformClick();
+            Check(writes == 6 && entry == null);
+
+            // Older installations have just the quoted path. Refresh never migrates it.
+            entry = quoted.ToLowerInvariant();
             menu.Reopen();
-            Check(item.Checked && item.Enabled && writes == 2);
+            selected(widget);
+            entry = quoted + " --TRAY";
+            menu.Reopen();
+            selected(tray);
+            Check(WindowsStartup.IsTrayOnly(new[] { "--TRAY" }));
+            // Never overwrite a different command, even if changed while the menu is open.
+            entry = quoted + " --stop";
+            off.PerformClick();
+            Check(!item.Enabled && writes == 6 && (string)entry == quoted + " --stop");
+            entry = "unrelated.exe";
+            menu.Reopen();
+            Check(!item.Enabled && writes == 6);
             denyRead = true;
             menu.Reopen();
-            Check(!item.Enabled && writes == 2);
+            Check(!item.Enabled && writes == 6);
             denyRead = false;
             entry = null;
             menu.Reopen();
-            Check(item.Enabled && !item.Checked && writes == 2);
+            selected(off);
+            Check(writes == 6);
         }
-        Console.WriteLine("PASS startup menu: opt-in, quoted path, disable, refresh, conflict and access errors (in memory)");
+        Console.WriteLine("PASS startup menu: off, widget, tray, legacy command, conflicts and access errors (in memory)");
     }
 
     [STAThread]

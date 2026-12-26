@@ -1,0 +1,14 @@
+/AGENTS.md
+/outputs/
+/graphify-out/
+/work/
+/dist/
+/.vs/
+*.exe
+*.dll
+*.pdb
+*.tmp
+*.user
+.env*
+codex-usage.json
+happ.enabled

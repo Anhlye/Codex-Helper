@@ -38,7 +38,7 @@ try {
     } finally { $ico.Dispose(); $bits.Dispose() }
     $flags = @('/nologo','/optimize+','/codepage:65001','/platform:x64','/warnaserror',
         '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
-    $src = @('src\CodexHelper.cs','src\HappLink.cs','src\Feed.cs','src\Paths.cs','src\Widget.cs','src\MiniWidget.cs')
+    $src = @('src\CodexHelper.cs','src\HappLink.cs','src\Feed.cs','src\Paths.cs','src\Widget.cs','src\MiniWidget.cs','src\WindowsStartup.cs')
     & $csc @flags /target:winexe /win32icon:dist\helper.ico /out:dist\CodexHelper.exe @src
     if ($LASTEXITCODE) { throw 'Build failed' }
     & $csc @flags /target:exe /main:Test /out:dist\Test.exe @src tests\Test.cs tests\CheckHapp.cs tests\Preview.cs

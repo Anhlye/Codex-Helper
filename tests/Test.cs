@@ -7,6 +7,54 @@ class Test {
         try {Feed.Parse(result,1900000000); throw new Exception("Bad value accepted");}
         catch(InvalidDataException) {}
     }
+    sealed class TestMenu : System.Windows.Forms.ContextMenuStrip {
+        internal void Reopen() { OnOpening(new System.ComponentModel.CancelEventArgs()); }
+    }
+
+    static void CheckStartup() {
+        const string exe = @"C:\My Apps\Тест\CodexHelper.exe";
+        object entry = null;
+        int writes = 0, warnings = 0;
+        bool denyRead = false, denyWrite = false;
+        using (var menu = new TestMenu()) {
+            var item = WindowsStartup.AddStartupItem(menu, exe, delegate {
+                if (denyRead) throw new UnauthorizedAccessException();
+                return entry;
+            }, delegate(string value) {
+                if (denyWrite) throw new UnauthorizedAccessException();
+                writes++;
+                entry = value;
+            }, delegate { warnings++; });
+            menu.Reopen();
+            Check(item.Enabled && !item.Checked && writes == 0);
+            item.PerformClick();
+            Check(item.Checked && writes == 1 && (string)entry == "\"" + exe + "\"");
+            menu.Reopen();
+            Check(item.Checked && writes == 1);
+            denyWrite = true;
+            item.PerformClick();
+            Check(item.Checked && warnings == 1 && writes == 1);
+            denyWrite = false;
+            item.PerformClick();
+            Check(!item.Checked && writes == 2 && entry == null);
+            // Another program changed the value while the menu was open.
+            entry = "unrelated.exe";
+            item.PerformClick();
+            Check(!item.Enabled && writes == 2 && (string)entry == "unrelated.exe");
+            entry = "\"" + exe.ToLowerInvariant() + "\"";
+            menu.Reopen();
+            Check(item.Checked && item.Enabled && writes == 2);
+            denyRead = true;
+            menu.Reopen();
+            Check(!item.Enabled && writes == 2);
+            denyRead = false;
+            entry = null;
+            menu.Reopen();
+            Check(item.Enabled && !item.Checked && writes == 2);
+        }
+        Console.WriteLine("PASS startup menu: opt-in, quoted path, disable, refresh, conflict and access errors (in memory)");
+    }
+
     [STAThread]
     public static void Main(string[] args) { if(args.Length>0 && args[0]=="--preview") { Preview.Render(); return; }
         Map a=new Map{{"windowDurationMins",300},{"resetsAt",1900001100},{"usedPercent",7}},
@@ -61,6 +109,7 @@ class Test {
             Check(Paths.FindCli(cli,dir,"")==cli);
             Check(Paths.FindCli(null,dir,".;relative")==null);
         } finally { File.Delete(cli); Directory.Delete(dir); }
+        CheckStartup();
         CheckHapp.Main();
         Console.WriteLine("PASS: both response formats, ordering, percentage bounds, missing/duplicate windows, resets, file lock and atomic replacement.");
     }

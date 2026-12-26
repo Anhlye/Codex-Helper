@@ -31,7 +31,7 @@ No installer, admin rights, Windhawk or VPN required. The app follows your Windo
 | Drag the strip | Move it. The position is saved for the next launch. |
 | Hover | See the remaining percentages and local reset times. |
 | Click | Open the detailed view below. Close it to return to the strip. |
-| Right-click the strip or tray icon | Refresh, unpin, hide the strip, configure Happ or quit. |
+| Right-click the strip or tray icon | Refresh, unpin, hide the strip, set startup, configure Happ or quit. |
 | Click the tray icon | Bring back the strip. |
 
 Green means more than 30% remains, yellow means 11–30% and red means 10% or less. At 100% display scaling the strip measures 120 × 34 pixels with both limits and 78 × 34 with one.
@@ -42,6 +42,12 @@ Green means more than 30% remains, yellow means 11–30% and red means 10% or le
 ![Details with two reset times](docs/widget-en-US.png)
 
 </details>
+
+## Start with Windows
+
+Right-click the widget or tray icon and select **Start with Windows**. This is off by default. When checked, the compact widget opens at your next Windows sign-in, for your account only. Select the item again to turn it off.
+
+Uncheck it before moving or removing the executable. After moving it, enable it again from the new folder. If Windows blocks the launch, check Startup Apps in Windows Settings.
 
 ## Optional integrations
 

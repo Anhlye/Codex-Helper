@@ -13,7 +13,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 [assembly: AssemblyTitle("Codex Helper")]
 [assembly: AssemblyCompany("Anhlye")]
 [assembly: AssemblyProduct("Codex Helper")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: AssemblyCopyright("Copyright 2026 Anhlye · GPL-3.0-only")]
 
 internal sealed class CodexHelper : ApplicationContext {
@@ -76,6 +76,9 @@ internal sealed class CodexHelper : ApplicationContext {
         var pin = new ToolStripMenuItem(T("Always on top","Поверх других окон")) {CheckOnClick=true,Checked=true};
         pin.CheckedChanged += delegate { strip.TopMost=pin.Checked; };
         menu.Items.Add(pin);
+        WindowsStartup.Attach(menu, delegate(string message) {
+            MessageBox.Show(message, "Codex Helper", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        });
         var vpn = new ToolStripMenuItem(T("Auto-connect Happ for ChatGPT","Подключать Happ для ChatGPT"));
         vpn.Checked=happ.Enabled;
         vpn.Enabled=File.Exists(HappLink.HappPath) || happ.Enabled;
@@ -168,7 +171,7 @@ internal sealed class CodexHelper : ApplicationContext {
         p.ErrorDataReceived += delegate {};
         server=p;
         p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
-        Ask("initialize",new {clientInfo=new {name="codex_helper",title="Codex Helper",version="1.0.0"},capabilities=(object)null});
+        Ask("initialize",new {clientInfo=new {name="codex_helper",title="Codex Helper",version="1.1.0"},capabilities=(object)null});
     }
     void ReadLimits() {
         pending=false;

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" width="112" alt="Codex Helper">
+
 # Codex Helper
 
 **Маленький виджет для Windows, который показывает остаток лимитов Codex.**

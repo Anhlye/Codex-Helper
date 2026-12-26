@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" width="112" alt="Codex Helper">
+
 # Codex Helper
 
 **Your remaining Codex limits in a tiny Windows widget.**
